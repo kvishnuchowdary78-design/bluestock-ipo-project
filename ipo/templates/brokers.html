@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock - All Brokers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F5F7FA; color: #1E2A3A; }
+        
+        /* Navbar */
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 16px 24px; position: sticky; top: 0; z-index: 1000; }
+        .navbar-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo-container { display: flex; align-items: center; gap: 12px; }
+        .brand-name { font-size: 24px; font-weight: 700; color: #1E2A3A; }
+        .brand-name span { color: #7B5BCA; }
+        .nav-menu { display: flex; gap: 32px; }
+        .nav-link { color: #64748B; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-link:hover, .nav-link.active { color: #7B5BCA; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #7B5BCA 0%, #5B3BA0 100%); color: white; padding: 40px 24px; }
+        .header-content { max-width: 1400px; margin: 0 auto; }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; }
+        .tagline { background: #FF8C42; display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: 600; margin-top: 16px; font-size: 14px; }
+
+        /* Container */
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+        /* Loading & Error */
+        .loading, .error { text-align: center; padding: 60px; background: white; border-radius: 12px; margin: 20px 0; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #E5E7EB; border-top-color: #7B5BCA; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error { background: #FEF2F2; color: #DC2626; border: 2px solid #FCA5A5; }
+
+        /* Broker Card */
+        .broker-list { display: flex; flex-direction: column; gap: 16px; }
+        .broker-card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: grid; grid-template-columns: auto 1fr auto auto; gap: 24px; align-items: center; transition: all 0.3s; border: 2px solid transparent; }
+        .broker-card:hover { border-color: #7B5BCA; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(123,91,202,0.15); }
+
+        /* Logo */
+        .broker-logo { width: 80px; height: 80px; border-radius: 12px; background: linear-gradient(135deg, #7B5BCA, #5B3BA0); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 700; }
+        .broker-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
+
+        /* Info */
+        .broker-info h3 { font-size: 20px; margin-bottom: 8px; color: #1E2A3A; }
+        .broker-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+        .meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #64748B; }
+        .meta-item i { color: #7B5BCA; }
+        .rating { display: flex; align-items: center; gap: 4px; }
+        .rating i { color: #F59E0B; }
+        .rating span { font-weight: 600; color: #1E2A3A; }
+
+        /* Features */
+        .features { display: flex; gap: 8px; flex-wrap: wrap; }
+        .feature-tag { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .feature-tag.active { background: #D1FAE5; color: #065F46; }
+        .feature-tag.inactive { background: #F3F4F6; color: #9CA3AF; }
+
+        /* Charges */
+        .charges { text-align: center; min-width: 150px; }
+        .charge-label { font-size: 12px; color: #64748B; margin-bottom: 4px; }
+        .charge-value { font-size: 20px; font-weight: 700; color: #059669; }
+        .charge-value.paid { color: #DC2626; }
+
+        /* Actions */
+        .actions { display: flex; flex-direction: column; gap: 8px; min-width: 140px; }
+        .btn { padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.3s; text-decoration: none; text-align: center; border: none; }
+        .btn-primary { background: linear-gradient(135deg, #7B5BCA, #5B3BA0); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(123,91,202,0.4); }
+        .btn-outline { background: white; color: #7B5BCA; border: 2px solid #7B5BCA; }
+        .btn-outline:hover { background: #7B5BCA; color: white; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .broker-card { grid-template-columns: 1fr; text-align: center; }
+            .broker-logo { margin: 0 auto; }
+            .broker-meta, .features { justify-content: center; }
+            .charges { margin: 16px 0; }
+            .actions { flex-direction: row; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo-container">
+                <span class="brand-name">BLUE<span>STOCK</span></span>
+            </div>
+            <div class="nav-menu">
+                <a href="/api/home/" class="nav-link">IPO</a>
+                <a href="/api/brokers-page/" class="nav-link active">Brokers</a>
+                <a href="/api/sharks-page/" class="nav-link">Shark Investors</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="header">
+        <div class="header-content">
+            <h1>All Brokers</h1>
+            <p>Compare and choose the best broker for your trading needs</p>
+            <div class="tagline">Made to Trade</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading brokers...</p>
+        </div>
+        <div id="error" class="error" style="display:none;"></div>
+        <div id="broker-list" class="broker-list"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api/brokers/?format=json';
+
+        function getInitials(name) {
+            return name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function formatClients(num) {
+            if (num >= 10000000) return (num / 10000000).toFixed(1) + ' Cr';
+            if (num >= 100000) return (num / 100000).toFixed(1) + ' L';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num;
+        }
+
+        function createBrokerCard(broker) {
+            const features = [
+                { key: 'has_equity', label: 'Equity' },
+                { key: 'has_commodity', label: 'Commodity' },
+                { key: 'has_currency', label: 'Currency' },
+                { key: 'has_futures', label: 'Futures' },
+                { key: 'has_options', label: 'Options' },
+                { key: 'has_mutual_funds', label: 'MF' },
+            ];
+
+            const featureTags = features.map(f => 
+                `<span class="feature-tag ${broker[f.key] ? 'active' : 'inactive'}">${f.label}</span>`
+            ).join('');
+
+            const openingCharge = parseFloat(broker.account_opening_charge);
+            const chargeClass = openingCharge > 0 ? 'paid' : '';
+            const chargeDisplay = openingCharge > 0 ? `₹${openingCharge}` : 'FREE';
+
+            return `
+                <div class="broker-card">
+                    <div class="broker-logo">${getInitials(broker.name)}</div>
+                    <div class="broker-info">
+                        <h3>${broker.name}</h3>
+                        <div class="broker-meta">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>${broker.google_rating}</span>
+                                <span style="color:#64748B;font-weight:400;">Google</span>
+                            </div>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>${broker.playstore_rating}</span>
+                                <span style="color:#64748B;font-weight:400;">PlayStore</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-users"></i>
+                                ${formatClients(broker.active_clients)} clients
+                            </div>
+                        </div>
+                        <div class="features">${featureTags}</div>
+                    </div>
+                    <div class="charges">
+                        <div class="charge-label">Account Opening</div>
+                        <div class="charge-value ${chargeClass}">${chargeDisplay}</div>
+                        <div style="font-size:12px;color:#64748B;margin-top:8px;">
+                            Delivery: ${broker.equity_delivery_brokerage}
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a href="${broker.website}" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> Open Account
+                        </a>
+                        <button class="btn btn-outline" onclick="alert('Details for ${broker.name}')">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadBrokers() {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const list = document.getElementById('broker-list');
+
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Failed to fetch');
+                const data = await response.json();
+                const brokers = data.results || data;
+
+                loading.style.display = 'none';
+                list.innerHTML = brokers.map(createBrokerCard).join('');
+            } catch (err) {
+                loading.style.display = 'none';
+                error.style.display = 'block';
+                error.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error loading brokers: ${err.message}`;
+            }
+        }
+
+        loadBrokers();
+    </script>
+</body>
+</html>

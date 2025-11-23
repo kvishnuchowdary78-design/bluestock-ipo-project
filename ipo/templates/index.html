@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock - IPO Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            background: #F5F7FA;
+            color: #1E2A3A;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+        }
+
+        .logo-bar {
+            width: 12px;
+            height: 30px;
+            background: linear-gradient(180deg, #9B7BCB 0%, #6B4BA0 100%);
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .logo-bar:nth-child(2) {
+            height: 36px;
+        }
+
+        .logo-bar:nth-child(3) {
+            height: 42px;
+        }
+
+        .logo-line {
+            position: absolute;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #FFD700 0%, #FF8C42 100%);
+            border-radius: 2px;
+            top: 8px;
+            left: -5px;
+            transform: rotate(25deg);
+        }
+
+        .logo-line::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            background: #FF8C42;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 140, 66, 0.6);
+        }
+
+        .brand-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1E2A3A;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: #64748B;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #7B5BCA;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #7B5BCA 0%, #5B3BA0 100%);
+            color: white;
+            padding: 60px 24px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.05)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            max-width: 1400px;
+            margin: -50px auto 40px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 28px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: linear-gradient(135deg, #7B5BCA 0%, #6B4BA0 100%);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            color: #1E2A3A;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #64748B;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px 60px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+            padding: 8px 0;
+        }
+
+        .tab {
+            padding: 12px 32px;
+            border: 2px solid #E5E7EB;
+            background: white;
+            color: #64748B;
+            cursor: pointer;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            border-color: #7B5BCA;
+            color: #7B5BCA;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #7B5BCA 0%, #6B4BA0 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Loading & Error */
+        .loading,
+        .error-message {
+            text-align: center;
+            padding: 60px 24px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #E5E7EB;
+            border-top-color: #7B5BCA;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 2px solid #FCA5A5;
+        }
+
+        /* IPO Grid */
+        .ipo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        /* IPO Card */
+        .ipo-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            border: 1px solid #F1F5F9;
+        }
+
+        .ipo-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(123, 91, 202, 0.15);
+        }
+
+        .card-header {
+            padding: 24px;
+            background: linear-gradient(135deg, #F8F9FF 0%, #F3F4FF 100%);
+            border-bottom: 2px solid #E5E7EB;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .company-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7B5BCA 0%, #6B4BA0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(123, 91, 202, 0.3);
+        }
+
+        .company-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1E2A3A;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge i {
+            font-size: 10px;
+        }
+
+        .status-upcoming {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .status-ongoing {
+            background: #FEF3C7;
+            color: #92400E;
+            animation: pulse-badge 2s infinite;
+        }
+
+        .status-listed {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Card Body */
+        .card-body {
+            padding: 24px;
+        }
+
+        .detail-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #F8FAFC;
+            border-radius: 10px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .detail-row:hover {
+            background: #F1F5F9;
+            border-left-color: #7B5BCA;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            color: #64748B;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-label i {
+            color: #7B5BCA;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #1E2A3A;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .price-highlight {
+            color: #7B5BCA;
+            font-size: 16px;
+        }
+
+        .gain-positive {
+            color: #059669;
+            font-weight: 800;
+        }
+
+        .gain-negative {
+            color: #DC2626;
+            font-weight: 800;
+        }
+
+        /* Download Section */
+        .download-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #F1F5F9;
+            display: flex;
+            gap: 12px;
+        }
+
+        .download-btn {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #7B5BCA 0%, #6B4BA0 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(123, 91, 202, 0.4);
+        }
+
+        .download-btn:disabled {
+            background: #E5E7EB;
+            color: #9CA3AF;
+            cursor: not-allowed;
+        }
+
+        /* No Data */
+        .no-data {
+            text-align: center;
+            padding: 80px 24px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .no-data-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .no-data h2 {
+            font-size: 24px;
+            color: #1E2A3A;
+            margin-bottom: 8px;
+        }
+
+        .no-data p {
+            color: #64748B;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .ipo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+
+            .tabs {
+                overflow-x: scroll;
+                scrollbar-width: none;
+            }
+
+            .tabs::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo-container">
+                <div class="logo">
+                    <div class="logo-bar"></div>
+                    <div class="logo-bar"></div>
+                    <div class="logo-bar">
+                        <div class="logo-line"></div>
+                    </div>
+                </div>
+                <span class="brand-name">BLUESTOCK</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link active">IPO</a>
+                <a href="#" class="nav-link">Markets</a>
+                <a href="#" class="nav-link">Brokers</a>
+                <a href="#" class="nav-link">Learn</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>IPO Investment Platform</h1>
+            <p>Discover and invest in upcoming IPOs with comprehensive insights</p>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-number" id="total-ipos">0</div>
+            <div class="stat-label">Total IPOs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🚀</div>
+            <div class="stat-number" id="upcoming-count">0</div>
+            <div class="stat-label">Upcoming</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-number" id="ongoing-count">0</div>
+            <div class="stat-label">Ongoing</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number" id="listed-count">0</div>
+            <div class="stat-label">Listed</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-status="all">All IPOs</button>
+            <button class="tab" data-status="upcoming">Upcoming</button>
+            <button class="tab" data-status="ongoing">Ongoing</button>
+            <button class="tab" data-status="listed">Listed</button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading IPO data...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="error-message" style="display: none;"></div>
+
+        <!-- IPO Grid -->
+        <div id="ipo-container" class="ipo-grid"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        let allIPOs = [];
+
+        // Utility Functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', { 
+                day: '2-digit', 
+                month: 'short', 
+                year: 'numeric' 
+            });
+        }
+
+        function getInitials(name) {
+            return name
+                .split(' ')
+                .map(word => word[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+        }
+
+        // Update Statistics
+        function updateStats(ipos) {
+            document.getElementById('total-ipos').textContent = ipos.length;
+            document.getElementById('upcoming-count').textContent = 
+                ipos.filter(ipo => ipo.status === 'upcoming').length;
+            document.getElementById('ongoing-count').textContent = 
+                ipos.filter(ipo => ipo.status === 'ongoing').length;
+            document.getElementById('listed-count').textContent = 
+                ipos.filter(ipo => ipo.status === 'listed').length;
+        }
+
+        // Create IPO Card
+        function createIPOCard(ipo) {
+            const statusClass = `status-${ipo.status}`;
+            const statusIcon = {
+                upcoming: 'fa-clock',
+                ongoing: 'fa-fire',
+                listed: 'fa-check-circle'
+            }[ipo.status];
+            
+            let html = `
+                <div class="ipo-card">
+                    <div class="card-header">
+                        <div class="company-logo">${getInitials(ipo.company_name)}</div>
+                        <div class="company-info">
+                            <h3>${ipo.company_name}</h3>
+                            <span class="status-badge ${statusClass}">
+                                <i class="fas ${statusIcon}"></i>
+                                ${ipo.status}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="detail-grid">
+                            <div class="detail-row">
+                                <span class="detail-label">
+                                    <i class="fas fa-tag"></i>
+                                    Price Band
+                                </span>
+                                <span class="detail-value price-highlight">${ipo.price_band}</span>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-label">
+                                    <i class="fas fa-coins"></i>
+                                    Issue Size
+                                </span>
+                                <span class="detail-value">${ipo.issue_size}</span>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-label">
+                                    <i class="fas fa-clipboard"></i>
+                                    Issue Type
+                                </span>
+                                <span class="detail-value">${ipo.issue_type}</span>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-label">
+                                    <i class="fas fa-calendar-plus"></i>
+                                    Open Date
+                                </span>
+                                <span class="detail-value">${formatDate(ipo.open_date)}</span>
+                            </div>
+                            
+                            <div class="detail-row">
+                                <span class="detail-label">
+                                    <i class="fas fa-calendar-minus"></i>
+                                    Close Date
+                                </span>
+                                <span class="detail-value">${formatDate(ipo.close_date)}</span>
+                            </div>
+            `;
+
+            if (ipo.listing_date) {
+                html += `
+                    <div class="detail-row">
+                        <span class="detail-label">
+                            <i class="fas fa-calendar-check"></i>
+                            Listing Date
+                        </span>
+                        <span class="detail-value">${formatDate(ipo.listing_date)}</span>
+                    </div>
+                `;
+            }
+
+            if (ipo.listing_gain !== null) {
+                const gainClass = ipo.listing_gain >= 0 ? 'gain-positive' : 'gain-negative';
+                const arrow = ipo.listing_gain >= 0 ? '↑' : '↓';
+                html += `
+                    <div class="detail-row">
+                        <span class="detail-label">
+                            <i class="fas fa-chart-line"></i>
+                            Listing Gain
+                        </span>
+                        <span class="detail-value ${gainClass}">${arrow} ${Math.abs(ipo.listing_gain)}%</span>
+                    </div>
+                `;
+            }
+
+            if (ipo.current_return !== null) {
+                const returnClass = ipo.current_return >= 0 ? 'gain-positive' : 'gain-negative';
+                const arrow = ipo.current_return >= 0 ? '↑' : '↓';
+                html += `
+                    <div class="detail-row">
+                        <span class="detail-label">
+                            <i class="fas fa-percentage"></i>
+                            Current Return
+                        </span>
+                        <span class="detail-value ${returnClass}">${arrow} ${Math.abs(ipo.current_return)}%</span>
+                    </div>
+                `;
+            }
+
+            if (ipo.current_market_price !== null) {
+                html += `
+                    <div class="detail-row">
+                        <span class="detail-label">
+                            <i class="fas fa-rupee-sign"></i>
+                            Current Price
+                        </span>
+                        <span class="detail-value price-highlight">₹${ipo.current_market_price.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            html += `</div>`; // Close detail-grid
+
+            // Download Section
+            if (ipo.rhp_pdf || ipo.drhp_pdf) {
+                html += `<div class="download-section">`;
+                
+                if (ipo.rhp_pdf) {
+                    html += `<button class="download-btn" onclick="window.open('${API_BASE_URL.replace('/api', '')}${ipo.rhp_pdf}', '_blank')">
+                        <i class="fas fa-file-pdf"></i> RHP
+                    </button>`;
+                } else {
+                    html += `<button class="download-btn" disabled>
+                        <i class="fas fa-file-pdf"></i> RHP
+                    </button>`;
+                }
+                
+                if (ipo.drhp_pdf) {
+                    html += `<button class="download-btn" onclick="window.open('${API_BASE_URL.replace('/api', '')}${ipo.drhp_pdf}', '_blank')">
+                        <i class="fas fa-file-pdf"></i> DRHP
+                    </button>`;
+                } else {
+                    html += `<button class="download-btn" disabled>
+                        <i class="fas fa-file-pdf"></i> DRHP
+                    </button>`;
+                }
+                
+                html += `</div>`;
+            }
+
+            html += `</div></div>`;
+
+            return html;
+        }
+
+        // Display IPOs
+        function displayIPOs(ipos) {
+            const container = document.getElementById('ipo-container');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            
+            loading.style.display = 'none';
+            errorDiv.style.display = 'none';
+
+            if (ipos.length === 0) {
+                container.innerHTML = `
+                    <div class="no-data">
+                        <div class="no-data-icon">📊</div>
+                        <h2>No IPOs Found</h2>
+                        <p>There are currently no IPOs in this category.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = ipos.map(ipo => createIPOCard(ipo)).join('');
+        }
+
+        // Load All IPOs
+        async function loadAllIPOs() {
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            
+            loading.style.display = 'block';
+            errorDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/ipo/?format=json`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                allIPOs = data.results || data;
+                updateStats(allIPOs);
+                displayIPOs(allIPOs);
+            } catch (error) {
+                loading.style.display = 'none';
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = `
+                    <h3><i class="fas fa-exclamation-triangle"></i> Unable to Load IPO Data</h3>
+                    <p>${error.message}</p>
+                    <p style="margin-top: 12px; font-size: 14px;">
+                        Please ensure the Django server is running at <strong>http://localhost:8000</strong>
+                    </p>
+                `;
+                console.error('Error fetching IPOs:', error);
+            }
+        }
+
+        // Filter IPOs
+        function filterIPOs(status) {
+            if (status === 'all') {
+                displayIPOs(allIPOs);
+            } else {
+                const filtered = allIPOs.filter(ipo => ipo.status === status);
+                displayIPOs(filtered);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tab switching
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const status = tab.getAttribute('data-status');
+                    filterIPOs(status);
+                });
+            });
+
+            // Load IPOs
+            loadAllIPOs();
+        });
+    </script>
+</body>
+</html>

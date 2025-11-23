@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IPO Listings</title>
+</head>
+<body>
+    <h1>Bluestock IPO Listings</h1>
+    <div id="ipo-list">Loading...</div>
+    <script>
+        fetch('/api/ipo/')
+            .then(r => r.json())
+            .then(data => {
+                const ipos = data.results || data;
+                document.getElementById('ipo-list').innerHTML = ipos.map(ipo => 
+                    `<div><h3>${ipo.company_name}</h3><p>${ipo.status} - ${ipo.price_band}</p></div>`
+                ).join('');
+            });
+    </script>
+</body>
+</html>
